@@ -5,13 +5,9 @@
 //!
 //! The encoder is likewise designed to ensure that it only produces valid structures.
 
-#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(not(any(feature = "std", test)), no_std)]
 
 extern crate alloc;
-
-#[cfg(all(test, not(feature = "std")))]
-#[macro_use(dbg, println)]
-extern crate std;
 
 #[cfg(all(test, feature = "serde"))]
 #[macro_use]

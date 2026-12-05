@@ -72,8 +72,7 @@
 //! use serde::Serialize;
 //! use serde_ as serde;
 //! use serde_derive::Serialize;
-//! # extern crate alloc;
-//! use alloc::collections::BTreeMap;
+//! use std::collections::HashMap;
 //!
 //! fn repr(value: impl Serialize, bencode: impl AsRef<[u8]>) {
 //!     assert_eq!(to_bytes(&value).unwrap(), bencode.as_ref());
@@ -93,7 +92,7 @@
 //! repr(none, "le");
 //! repr(Some(0), "li0ee");
 //!
-//! let mut map = BTreeMap::new();
+//! let mut map = HashMap::new();
 //! map.insert("foo", 1);
 //! map.insert("bar", 2);
 //! repr(map, "d3:bari2e3:fooi1ee");
@@ -168,12 +167,7 @@ pub use ser::{Serializer, to_bytes};
 mod tests {
     use super::common::*;
 
-    #[cfg(not(feature = "std"))]
-    use alloc::collections::BTreeMap as Map;
-    use alloc::vec;
-    use core::fmt::Debug;
-    #[cfg(feature = "std")]
-    use std::collections::HashMap as Map;
+    use std::{collections::HashMap, fmt::Debug};
 
     use super::{
         de::{Deserializer, from_bytes},
@@ -367,7 +361,7 @@ mod tests {
 
     #[test]
     fn map() {
-        let mut map = Map::new();
+        let mut map = HashMap::new();
         map.insert("foo".to_owned(), 1);
         map.insert("bar".to_owned(), 2);
         case(map, "d3:bari2e3:fooi1ee");
@@ -375,7 +369,7 @@ mod tests {
 
     #[test]
     fn map_non_byte_key() {
-        let mut map = Map::new();
+        let mut map = HashMap::new();
         map.insert(1, 1);
         map.insert(2, 2);
         assert_matches!(to_bytes(&map), Err(Error::ArbitraryMapKeysUnsupported));
@@ -538,7 +532,7 @@ mod tests {
     #[test]
     fn borrowed_value() {
         use crate::value::Value;
-        use alloc::borrow::Cow;
+        use std::borrow::Cow;
 
         #[derive(Debug, Deserialize, PartialEq, Eq)]
         #[serde(crate = "serde_")]

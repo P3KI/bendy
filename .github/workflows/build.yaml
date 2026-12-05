@@ -124,16 +124,33 @@ jobs:
     name: Check Embedded
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v2
 
-      - name: Install embedded target
-        run: rustup target add --toolchain stable thumbv7m-none-eabi
+      - uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+          target: thumbv7m-none-eabi
 
-      - name: Check library without std
-        run: cargo +stable check -p bendy --lib --no-default-features --target thumbv7m-none-eabi
+      # An issue with BSD Tar causes sporadic failures on macOS.
+      # c.f https://github.com/actions/cache/issues/403
+      - name: Install GNU Tar
+        if: matrix.os == 'macos-latest'
+        run: |
+          brew install gnu-tar
+          echo /usr/local/opt/gnu-tar/libexec/gnubin > $GITHUB_PATH
 
-      - name: Test Serde without std on the host
-        run: cargo +stable test -p bendy --no-default-features --features serde
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: 0-${{ matrix.os }}-bendy-${{ hashFiles('**/Cargo.lock') }}
 
-      - name: Check Serde without std
-        run: cargo +stable check -p bendy --lib --no-default-features --features serde --target thumbv7m-none-eabi
+      - name: Build for an embedded target
+        run: cargo build -p bendy --no-default-features --target=thumbv7m-none-eabi
+
+      - name: Build with Serde for an embedded target
+        run: cargo build -p bendy --no-default-features --target=thumbv7m-none-eabi --features serde

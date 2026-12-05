@@ -1,7 +1,10 @@
 //! Internal: Parsing bencode into a tree of [`Inspectable`] objects.
 
 #[cfg(not(feature = "std"))]
-use alloc::vec::Vec;
+use alloc::{
+    string::{String, ToString},
+    vec::Vec,
+};
 #[cfg(feature = "std")]
 use std::vec::Vec;
 
