@@ -9,6 +9,10 @@
 
 extern crate alloc;
 
+#[cfg(all(test, not(feature = "std")))]
+#[macro_use(dbg, println)]
+extern crate std;
+
 #[cfg(all(test, feature = "serde"))]
 #[macro_use]
 mod assert_matches;

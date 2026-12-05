@@ -124,30 +124,16 @@ jobs:
     name: Check Embedded
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: 1.40.0
-          profile: minimal
-          override: true
-          target: thumbv7m-none-eabi
+      - name: Install embedded target
+        run: rustup target add --toolchain stable thumbv7m-none-eabi
 
-      # An issue with BSD Tar causes sporadic failures on macOS.
-      # c.f https://github.com/actions/cache/issues/403
-      - name: Install GNU Tar
-        if: matrix.os == 'macos-latest'
-        run: |
-          brew install gnu-tar
-          echo /usr/local/opt/gnu-tar/libexec/gnubin > $GITHUB_PATH
+      - name: Check library without std
+        run: cargo +stable check -p bendy --lib --no-default-features --target thumbv7m-none-eabi
 
-      - name: Cache Cargo
-        uses: actions/cache@v2
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: 0-${{ matrix.os }}-bendy-${{ hashFiles('**/Cargo.lock') }}
+      - name: Test Serde without std on the host
+        run: cargo +stable test -p bendy --no-default-features --features serde
 
-      - name: Build with Rust 1.40.0 for an embedded target
-        run: cargo build --all --no-default-features --target=thumbv7m-none-eabi
+      - name: Check Serde without std
+        run: cargo +stable check -p bendy --lib --no-default-features --features serde --target thumbv7m-none-eabi

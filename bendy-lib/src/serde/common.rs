@@ -1,5 +1,9 @@
-/// Standard library
-pub(crate) use std::{
+pub(crate) use alloc::{
+    borrow::ToOwned,
+    string::{String, ToString},
+    vec::Vec,
+};
+pub(crate) use core::{
     convert::TryInto,
     fmt::{self, Display, Formatter},
     iter::Peekable,
