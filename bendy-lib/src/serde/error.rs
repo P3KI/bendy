@@ -1,7 +1,7 @@
 ///! Serde error and result types
 use crate::serde::common::*;
 
-pub type Result<T, E = Error> = std::result::Result<T, E>;
+pub type Result<T, E = Error> = core::result::Result<T, E>;
 
 /// An enumeration of potential errors that appear during serde serialiation and
 /// deserialization
@@ -105,4 +105,4 @@ impl Display for Error {
     }
 }
 
-impl std::error::Error for Error {}
+impl core::error::Error for Error {}

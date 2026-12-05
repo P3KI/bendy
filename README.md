@@ -94,7 +94,7 @@ bendy = "^0.4"
 
 Bendy has the following feature flags:
 * `std` - Enabled by default.
-* `serde` - Support serde. Requires `std` to be enabled.
+* `serde` - Support Serde with either `std` or `no_std` with an allocator.
 * `inspect` - Include reflection facilities.
 
 ### Encoding with `ToBencode`
@@ -555,12 +555,12 @@ or integers do not affect the nesting limit.
 
 ### Serde Support
 
-Bendy supports serde when the `serde` feature is enabled:
+Bendy supports Serde when the `serde` feature is enabled. For a `no_std` application with an allocator:
 
 ```toml
 [dependencies]
-bendy = { version = "^0.3", features = ["std", "serde"] }
-serde = { version = "1.0", features = ["derive"] }
+bendy = { version = "0.6", default-features = false, features = ["serde"] }
+serde = { version = "1.0", default-features = false, features = ["alloc", "derive"] }
 ```
 
 With the feature enabled, values can be serialized to and deserialized from

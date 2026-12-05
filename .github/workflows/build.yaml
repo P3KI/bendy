@@ -128,7 +128,7 @@ jobs:
 
       - uses: actions-rs/toolchain@v1
         with:
-          toolchain: 1.40.0
+          toolchain: stable
           profile: minimal
           override: true
           target: thumbv7m-none-eabi
@@ -142,12 +142,15 @@ jobs:
           echo /usr/local/opt/gnu-tar/libexec/gnubin > $GITHUB_PATH
 
       - name: Cache Cargo
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
           key: 0-${{ matrix.os }}-bendy-${{ hashFiles('**/Cargo.lock') }}
 
-      - name: Build with Rust 1.40.0 for an embedded target
-        run: cargo build --all --no-default-features --target=thumbv7m-none-eabi
+      - name: Build for an embedded target
+        run: cargo build -p bendy --no-default-features --target=thumbv7m-none-eabi
+
+      - name: Build with Serde for an embedded target
+        run: cargo build -p bendy --no-default-features --target=thumbv7m-none-eabi --features serde

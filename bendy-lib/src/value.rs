@@ -11,7 +11,7 @@ use alloc::{
 };
 
 #[cfg(feature = "serde")]
-use std::{
+use core::{
     convert::TryInto,
     fmt::{self, Formatter},
     marker::PhantomData,
@@ -108,6 +108,7 @@ impl<'a> FromBencode for Value<'a> {
 #[cfg(feature = "serde")]
 mod serde_impls {
     use super::*;
+    use alloc::string::String;
 
     use serde_bytes::Bytes;
 
